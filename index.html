@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LAB C - Puzzle z mapy</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+  <!--Pasek narzędzi -->
+  <div class="toolbar">
+    <button id="btnLocate">Ustaw moją lokalizację</button>
+    <button id="btnCapture">Pobierz do obrazu</button>
+    <button id="btnPuzzle">Zrób puzzle</button>
+  </div>
+
+  <!-- MAPA | RASTER -->
+  <div class="row top-row">
+    <div class="panel center">
+      <div class="inner">
+        <div id="map"></div>
+      </div>
+    </div>
+    <div class="panel center">
+      <div class="inner">
+        <img id="rasterMap" alt="Zrzut mapy" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ROZSYPANE | DO ZŁOŻENIA -->
+  <div class="row bottom-row">
+    <div class="panel center">
+      <div class="inner">
+        <div id="pieces" class="pieces"></div>
+      </div>
+    </div>
+    <div class="panel center">
+      <div class="inner">
+        <div id="assembly" class="assembly"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- html2canvas-->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
