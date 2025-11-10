@@ -66,17 +66,40 @@ function scatterPiece(piece) {
   piece.style.top  = Math.random() * Math.max(0, maxY) + 'px';
 }
 
-// Sprawdzenie ukończenia
+
+// sprawdzanie ułożenia
 function checkPuzzleComplete(total) {
-  const placed = assembly.querySelectorAll('.piece').length;
+  const slots = assembly.querySelectorAll('div');
+
+  let correct = 0;
+  let placed = 0;
+
+  slots.forEach(slot => {
+    const piece = slot.querySelector('.piece');
+    if (piece) {
+      placed++;
+      const pieceIndex = parseInt(piece.id.split('-')[1]);
+      const slotIndex = parseInt(slot.dataset.slotIndex);
+
+      if (pieceIndex === slotIndex) correct++;
+    }
+  });
+
   if (placed === total) {
-    assembly.classList.add('completed');
-    try {
-      new Notification('Gratulacje!', { body: 'Puzzle ułożone prawidłowo!' });
-    } catch (_) {
+    if (correct === total) {
+      console.log("Poprawne ułożenie!");
+      assembly.classList.add('completed');
+
+      try {
+        new Notification('Gratulacje!', { body: 'Puzzle ułożone prawidłowo!' });
+      } catch(_) {}
+    } else {
+      console.log("Złe ułożenie!");
     }
   }
+
 }
+
 
 //generowanie puzzli
 async function createPuzzleFromSnapshot() {
@@ -101,24 +124,38 @@ async function createPuzzleFromSnapshot() {
   const total = COLS * ROWS;
   for (let i = 0; i < total; i++) {
     const slot = document.createElement('div');
+    slot.dataset.slotIndex = i;
+
     slot.addEventListener('dragover', e => e.preventDefault());
     slot.addEventListener('drop', e => {
       const pid = e.dataTransfer.getData('piece-id');
-      const piece = document.getElementById(pid);
-      if (!piece) return;
+      const newPiece = document.getElementById(pid);
+      if (!newPiece) return;
+
+      const oldPiece = slot.querySelector('.piece');
+      if (oldPiece && oldPiece !== newPiece) {
+        oldPiece.style.position = 'absolute';
+        oldPiece.style.width = TILE_W + 'px';
+        oldPiece.style.height = TILE_H + 'px';
+        oldPiece.style.left = '0px';
+        oldPiece.style.top = '0px';
+        piecesContainer.appendChild(oldPiece);
+        scatterPiece(oldPiece);
+      }
 
       slot.innerHTML = '';
-      slot.appendChild(piece);
-      piece.style.position = 'relative';
-      piece.style.left = '0px';
-      piece.style.top  = '0px';
-      piece.style.width  = '100%';
-      piece.style.height = '100%';
+      slot.appendChild(newPiece);
+      newPiece.style.position = 'relative';
+      newPiece.style.left = '0px';
+      newPiece.style.top  = '0px';
+      newPiece.style.width  = '100%';
+      newPiece.style.height = '100%';
 
       checkPuzzleComplete(total);
     });
     assembly.appendChild(slot);
   }
+
   let index = 0;
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -155,4 +192,5 @@ async function createPuzzleFromSnapshot() {
     }
   }
 }
+
 document.getElementById('btnPuzzle').addEventListener('click', createPuzzleFromSnapshot);
